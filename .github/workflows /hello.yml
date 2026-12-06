@@ -1,11 +1,30 @@
-name: Hello
+name: Node.js CI
 
 on:
-  workflow_dispatch: 
-  
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
 jobs:
-  say-hello:
+  build-and-test:
     runs-on: ubuntu-latest
+
     steps:
-      -name: Say Hello to evriyone
-       run: echo "Hello Dosto"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run build (optional)
+        run: npm run build --if-present
+
+      - name: Run tests
+        run: npm test
